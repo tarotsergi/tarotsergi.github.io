@@ -63,14 +63,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   --kh: max(120px, min(calc((var(--yer) - var(--H)) / var(--cu)), calc((var(--yer) - var(--H) - 46px) / 1.06)));
   --R: calc(var(--kh) * var(--rk));
   position: relative; isolation: isolate; overflow: hidden; overflow: clip; height: var(--boy);
-  color: var(--y); background-color: var(--d); transition: background-color 1.2s ease-in-out;
+  color: var(--y); background-color: var(--d); transition: background-color .9s ease-in-out;
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 .acilis::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(62vw 60vh at 50% 34%, rgb(255 255 255 / .17), rgb(255 255 255 / 0) 100%), linear-gradient(rgb(0 0 0 / 0) 40%, rgb(0 0 0 / .3)); }
 .cark-kap { position: absolute; left: 50%; top: calc(var(--ust) + 10px + var(--kh) * .53 + var(--R)); width: 0; height: 0; }
 .cark { position: absolute; width: 0; height: 0; }
 .ck { position: absolute; width: calc(var(--kh) * var(--r)); height: var(--kh); margin: calc(var(--kh) / -2) 0 0 calc(var(--kh) * var(--r) / -2); transform: rotate(var(--a)) translateY(calc(var(--R) * -1)); will-change: transform; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.ck img { width: 100%; height: 100%; background: var(--o); box-shadow: var(--golge); transition: transform .9s cubic-bezier(.3, 0, .2, 1); }
+.ck img { width: 100%; height: 100%; background: var(--o); box-shadow: var(--golge); transition: transform .7s cubic-bezier(.3, 0, .2, 1); }
 .ck.bu { z-index: 1; }
 .ck.bu img { transform: scale(1.06); }
 .suruyor, .suruyor .ck { cursor: grabbing; }
@@ -95,8 +95,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .js .acilis .alt, .js .acilis .simdi { transition: opacity .7s ease-out, transform .9s cubic-bezier(.2, .8, .2, 1); }
 .perde .alt, .perde .simdi { transition: none !important; }
 /* kartın adı çark dururken görünür */
-.js .acilis .simdi { transition: opacity .35s ease-out, transform .9s cubic-bezier(.2, .8, .2, 1); }
-.js .doniyor .simdi { opacity: 0; pointer-events: none; transition: opacity .18s; }
+.js .acilis .simdi { transition: opacity .25s ease-out, transform .9s cubic-bezier(.2, .8, .2, 1); }
+.js .doniyor .simdi { opacity: 0; pointer-events: none; transition: opacity .14s; }
 .dugmeler { display: flex; gap: 10px; }
 .dugme { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 24px; font: 600 17px/1 var(--sans); white-space: nowrap; color: var(--d); background: var(--y); border: 2px solid var(--y); transition: background-color .2s, color .2s; }
 .dugme.cizgi { color: var(--y); background: transparent; }

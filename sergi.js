@@ -88,7 +88,8 @@
   const kap = $(".cark-kap"), cark = $(".cark"), o = $(".o"), simdi = $(".simdi");
   const ck = $$(".ck"), aci = ck.map(x => +x.dataset.a), kc = ck.map(x => E[yer.get(x.dataset.e)]), N = ck.length;
   const rk = parseFloat(getComputedStyle(acilis).getPropertyValue("--rk"));   // çarkın yarıçapı, kart yüksekliği cinsinden
-  const DURMA = 3600, GECIS = 1300;        // kartın ortada durma ve bir sonrakine geçme süresi (ms)
+  const DURMA = 1700, GECIS = 850;         // kartın ortada durma ve bir sonrakine geçme süresi (ms)
+  let bekleme = 0;                         // elle çevirince ya da kart kapanınca çark bu ana kadar bekler
   let don = 0, odak = 0, hareket = null, tutus = null, sayac = 0, acma = 0, ustunde = false, durdu = false, ekranda = 1, tasindi = false;
   let acilisi = null;                      // açılış hareketi sürerken onu bitiren işlev
 
@@ -97,8 +98,8 @@
   const enYakin = a => aci.reduce((en, x, i) => Math.abs(enKisa(x + a)) < Math.abs(enKisa(aci[en] + a)) ? i : en, 0);
   const yumusak = p => p < .5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
   const yavasla = p => 1 - (1 - p) ** 3;
-  // çevirme: yumuşak başlar, uzun uzun yavaşlar
-  const HA = .28, HN = 1.8, HS = (1 - HA) / (HN + 1), HT = HA / 2 + HS;
+  // çevirme: çabuk hızlanır, yavaşlayarak durur
+  const HA = .22, HN = 1.7, HS = (1 - HA) / (HN + 1), HT = HA / 2 + HS;
   const cevirme = p => (p < HA ? p * p / HA / 2 : HT - HS * ((1 - p) / (1 - HA)) ** (HN + 1)) / HT;
 
   const koy = a => { don = a; cark.style.transform = o.style.transform = dondur(a); };
@@ -131,7 +132,7 @@
     const h = hareket = { ilk, son, sure, egri, cevrildi, an: cark.animate(kare, sure), ao: o.animate(kare, sure), zaman: [] };
     koy(son);
     // tek kartlık geçişte renk kartla birlikte gelir; çevirmede çark durmaya yaklaşana kadar değişmez
-    if (cevrildi) { buyut(-1); h.zaman.push(setTimeout(() => { buyut(i); renklendir(i); }, sure - 1100)); } else { buyut(i); renklendir(i); }
+    if (cevrildi) { buyut(-1); h.zaman.push(setTimeout(() => { buyut(i); renklendir(i); }, sure - 900)); } else { buyut(i); renklendir(i); }
     h.zaman.push(setTimeout(() => adYaz(i), sure - 250));
     h.an.onfinish = () => { hareket = null; yerlesti(i, cevrildi); };
   }
@@ -146,7 +147,7 @@
       acma = 0;
       if (dlg.open || menu.open || document.hidden || ekranda < .6) { planla(); return; }
       kaynak = ck[i].firstElementChild; icerden = true; location.hash = "#/" + kc[i].s;
-    }, sakin.matches ? 0 : 800);
+    }, sakin.matches ? 0 : 600);
   }
   const serbest = () => !(sakin.matches || durdu || ustunde || tutus || hareket || acma || acilisi || ekranda < .35 || document.hidden || dlg.open || menu.open);
   function planla() {
@@ -156,19 +157,19 @@
       if (!ck[(odak + 4) % N].firstElementChild.complete) { planla(); return; }   // görünecek kart henüz gelmedi
       const i = (odak + 1) % N;
       gotur(i, don - cevre(aci[i] + don, 360), GECIS, yumusak);
-    }, DURMA);
+    }, Math.max(DURMA, bekleme - performance.now()));
   }
   const cekilen = new Set();
   function cevir() {
     if (hareket && hareket.cevrildi) return;
     if (acilisi) acilisi();
     kes();
-    // 8 ile 14 kart ilerisinden, daha önce gelmemiş bir kart
-    const bas = enYakin(don), onde = [8, 9, 10, 11, 12, 13, 14].map(n => (bas + n) % N), yeni = onde.filter(i => !cekilen.has(i)), l = yeni.length ? yeni : onde;
+    // 14 ile 22 kart ilerisinden, daha önce gelmemiş bir kart
+    const bas = enYakin(don), onde = [14, 15, 16, 17, 18, 19, 20, 21, 22].map(n => (bas + n) % N), yeni = onde.filter(i => !cekilen.has(i)), l = yeni.length ? yeni : onde;
     const i = l[Math.floor(Math.random() * l.length)], yol = cevre(aci[i] + don, 360);
     cekilen.add(i);
-    if (cekilen.size > N - 7) cekilen.clear();
-    gotur(i, don - yol, 2300 + yol * 13, cevirme, true);
+    if (cekilen.size > N - 9) cekilen.clear();
+    gotur(i, don - yol, 1500 + yol * 7, cevirme, true);
   }
 
   /* keskin görseller yalnız çark dururken, ekrandaki kartlara konur; hareket sırasında hiçbir görsel değişmez */
@@ -209,25 +210,26 @@
   const birak = ol => {
     if (!tutus || ol.pointerId !== tutus.id) return;
     const h = tutus;
-    tutus = null; acilis.classList.remove("suruyor");
+    tutus = null; bekleme = performance.now() + 4000; acilis.classList.remove("suruyor");
     if (h.tasindi || h.doner) { tasindi = true; setTimeout(() => { tasindi = false; }, 60); }   // bu bırakış tıklama sayılmaz
-    const v = h.tasindi && performance.now() - h.t < 90 ? sinirla(h.hiz, -150, 150) : 0;
-    const p = don + v * .34, i = enYakin(p), son = p - enKisa(aci[i] + p), yol = son - don;
+    const v = h.tasindi && performance.now() - h.t < 90 ? sinirla(h.hiz, -200, 200) : 0;
+    const p = don + v * .4, i = enYakin(p), son = p - enKisa(aci[i] + p), yol = son - don;
     if (Math.abs(yol) < .05) { yerlesti(i); return; }
-    if (v * yol > 0) gotur(i, son, sinirla(3000 * yol / v, 380, 1400), yavasla); else gotur(i, son, 450, yumusak);
+    if (v * yol > 0) gotur(i, son, sinirla(3000 * yol / v, 350, 1200), yavasla); else gotur(i, son, 380, yumusak);
   };
   addEventListener("pointerup", birak);
   addEventListener("pointercancel", birak);
   kap.addEventListener("click", ol => { if (tasindi) { ol.preventDefault(); ol.stopPropagation(); } }, true);
   kap.addEventListener("dragstart", ol => ol.preventDefault());
 
-  // fare kartların hizasındayken çark bekler
-  const uzeri = v => { if (v !== ustunde) { ustunde = v; planla(); } };
+  // fare kartların üstünde gezinirken çark bekler, fare durunca yeniden ilerler
+  let fare = 0;
+  const uzeri = v => { clearTimeout(fare); if (v) fare = setTimeout(uzeri, 1200, false); if (v !== ustunde) { ustunde = v; planla(); } };
   acilis.addEventListener("pointermove", ol => { if (ol.pointerType === "mouse") uzeri(ol.clientY > ust.offsetHeight && ol.clientY < simdi.getBoundingClientRect().bottom); });
   acilis.addEventListener("pointerleave", () => uzeri(false));
   new IntersectionObserver(l => { ekranda = l[l.length - 1].intersectionRatio; planla(); }, { threshold: [0, .35, .6, 1] }).observe(acilis);
   document.addEventListener("visibilitychange", planla);
-  [dlg, menu].forEach(d => d.addEventListener("close", planla));
+  [dlg, menu].forEach(d => d.addEventListener("close", () => { bekleme = performance.now() + 3000; planla(); }));
 
   // durdur / sürdür, çevir
   const dur = $("[data-dur]"), cevirD = $("[data-cevir]");
@@ -252,7 +254,7 @@
     const s0 = Math.min(innerWidth, H) * .455 / (R + kh / 2), t0 = H / 2 - s0 * R, t1 = Yc - R;
     // başlık da çemberin ortasında doğar, çark yaklaşırken yerine iner
     const hy = H / 2 - (h1.offsetTop + h1.offsetHeight / 2), hs = Math.min(.62, 1.42 * s0 * (R - kh / 2) / $(".levha").offsetWidth);
-    const SURE = 2200, n = 55, kK = [], kD = [], kH = [];
+    const SURE = 1800, n = 45, kK = [], kD = [], kH = [];
     for (let j = 0; j <= n; j++) {
       const e = yumusak(j / n), s = s0 ** (1 - e);
       kK.push({ transform: `translateY(${(t0 + (t1 - t0) * e + s * R - Yc).toFixed(1)}px) scale(${s.toFixed(5)})` });
