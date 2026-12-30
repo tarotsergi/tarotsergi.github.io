@@ -77,7 +77,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .suruyor, .suruyor .ck { cursor: grabbing; }
 .simdi { position: absolute; left: 0; right: 0; top: calc(var(--ust) + 10px + (var(--kh) * 1.06 + var(--yer) - var(--H)) / 2); transform: translateY(-50%); text-align: center; font: 400 clamp(17px, 1.15vw, 24px)/1.3 var(--sans); }
 .simdi b { font-weight: 650; }
-.simdi a { display: inline-block; padding: 4px 10px; }
+.simdi a { display: inline-block; padding: 4px 10px; white-space: nowrap; }
+/* kart adı ile tasarımcının adı arasında kilimdeki baklava durur; iki ad tek ad gibi okunmaz */
+.simdi b:not(:empty)::after, .k-kisi::before { content: ""; display: inline-block; width: .46em; height: .46em; background: currentColor; transform: rotate(45deg); }
+.simdi b::after { margin: 0 .55em .1em .78em; }
+.k-kisi::before { margin: 0 .62em .1em .1em; }
 .acilis h1 { position: absolute; left: 0; right: 0; bottom: var(--ayak); }
 .levha { position: relative; display: block; width: calc(var(--H) * var(--tw)); height: var(--H); margin: 0 auto; fill: currentColor; }
 .harfler { position: absolute; left: 0; top: calc(var(--H) * -.012); width: 100%; height: calc(var(--H) * 1.024); }
@@ -276,7 +280,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .kunye h2 { font-size: clamp(50px, 7.3vw, 150px); font-weight: 420; line-height: .94; letter-spacing: -.028em; }
 .kunye .ic { margin-top: clamp(36px, 4.4vw, 80px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px 6vw; }
 .kunye .kurum, .alanlar { font-size: var(--b); line-height: 1.28; }
-.kunye .yazi { display: grid; gap: 18px; max-width: 33em; }
+.kunye .yazi { display: grid; gap: 18px; max-width: 34em; }
+.hak span { display: inline-block; }
 /* satırlar soldaki kurum adının satırlarıyla aynı hizada */
 .alanlar { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.1em; align-items: baseline; margin-bottom: clamp(12px, 1.6vw, 32px); }
 .alanlar div { display: contents; }
@@ -396,6 +401,7 @@ dialog::backdrop { background: transparent; }
   .imza-kurum { font-size: 16px; }
 
   .acilis { --ayak: 186px; }
+  .simdi { font-size: clamp(15px, 4.6vw, 17px); }
   .alt { bottom: 24px; flex-direction: column; align-items: stretch; }
   .alt-ad { font-size: clamp(29px, 9vw, 52px); }
   .dugmeler .dugme { flex: 1; padding: 0 8px; }
