@@ -273,7 +273,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .kunye .ic { margin-top: clamp(36px, 4.4vw, 80px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px 6vw; }
 .kunye .kurum, .alanlar { font-size: var(--b); line-height: 1.28; }
 .kunye .yazi { display: grid; gap: 18px; max-width: 33em; }
-/* üç satır, soldaki üç satırlık kurum adıyla aynı hizada */
+/* satırlar soldaki kurum adının satırlarıyla aynı hizada */
 .alanlar { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.1em; align-items: baseline; margin-bottom: clamp(12px, 1.6vw, 32px); }
 .alanlar div { display: contents; }
 .alanlar dt { font: 650 clamp(15px, 1vw, 18px)/1.4 var(--sans); }
