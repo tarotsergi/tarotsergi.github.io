@@ -60,8 +60,9 @@
   const altinda = (x, y) => document.elementsFromPoint(x, y).map(e => e.closest(BOLGE)).find(Boolean);
   const tema = $('meta[name="theme-color"]'), BASLIK = document.title;
   function temaRengi() {
+    const cubuk = ust.classList.contains("dolu") && !ust.classList.contains("sakla");
     const b = dlg.open ? dlg : menu.open ? null : altinda(innerWidth / 2, 1);
-    const r = b ? getComputedStyle(b).getPropertyValue("--d").trim() : "#fff";
+    const r = !b ? "#fff" : cubuk && b !== dlg ? getComputedStyle(ust).getPropertyValue("--cubuk").trim() : getComputedStyle(b).getPropertyValue("--d").trim();
     if (tema && r && tema.content !== r) tema.content = r;
   }
   // pencere açıkken sayfa kaymaz, kapanınca kaldığı yerde durur
@@ -274,33 +275,25 @@
     OLAY.forEach(x => addEventListener(x, bitir, { passive: true }));
   }
 
-  /* ---------- üst satır: altındaki duvarın rengini alır ---------- */
-  const parcalar = $$(".ust > *");
-  const boya = (el, b) => {
-    if (!b || el.bolge === b) return;
-    el.bolge = b;
-    const c = getComputedStyle(b);
-    ["--d", "--y", "--s"].forEach(a => el.style.setProperty(a, c.getPropertyValue(a)));
-    el.classList.toggle("saydam", b === acilis);
-  };
-
+  /* ---------- üst satır: aşağı inerken çekilir, yukarı çıkarken gelir ---------- */
+  const BAS = 40;          // sayfanın başı sayılan yer (px): burada satır saydamdır
   let sonY = scrollY, bekleyen = false;
+  const satir = gizli => {
+    ust.classList.toggle("sakla", gizli);
+    // saydamken çekilen satır çekilirken renklenmez
+    if (scrollY < BAS) ust.classList.remove("dolu"); else if (!gizli) ust.classList.add("dolu");
+  };
   function kaydir() {
     bekleyen = false;
     const y = scrollY, dy = y - sonY;
-    if (Math.abs(dy) > 4 || y < 10) {
-      ust.classList.toggle("sakla", dy > 0 && y > innerHeight * .7);
-      sonY = y;
-    }
-    ust.classList.toggle("basta", y < acilis.offsetHeight - 80);
-    parcalar.forEach(p => { const k = p.getBoundingClientRect(); boya(p, altinda(sinirla(k.left + k.width / 2, 2, innerWidth - 2), ust.offsetHeight / 2)); });
+    if (Math.abs(dy) > 4 || y < 10) { satir(dy > 0 && y >= BAS); sonY = y; }
     temaRengi();
   }
   const kaydirIste = () => { if (!bekleyen) { bekleyen = true; requestAnimationFrame(kaydir); } };
   addEventListener("scroll", kaydirIste, { passive: true });
-  addEventListener("resize", () => { parcalar.forEach(p => { p.bolge = null; }); kaydirIste(); });
-  document.addEventListener("focusin", ol => { if (ol.target.closest(".ust")) ust.classList.remove("sakla"); });
-  kaydir();
+  addEventListener("resize", kaydirIste);
+  document.addEventListener("focusin", ol => { if (ol.target.closest(".ust")) satir(false); });
+  satir(scrollY >= BAS); temaRengi();
 
   /* ---------- sayfa içi bağlantılar: dizindeki renk karesi duvara açılır, uzak yerlere sayfa kaymadan geçilir ---------- */
   function yereGit(bag) {
@@ -316,7 +309,7 @@
     };
     history.pushState(null, "", bag.hash);
     if (!kare && !uzak && !menu.open && !sakin.matches) { varis(); kay("smooth"); return; }
-    gecis("duvar", kare, () => { varis(); kay("instant"); sonY = scrollY; kaydir(); ust.classList.add("sakla"); }, () => kare ? yer : null);
+    gecis("duvar", kare, () => { varis(); kay("instant"); sonY = scrollY; satir(scrollY >= BAS); temaRengi(); }, () => kare ? yer : null);
   }
   const liste = $(".dizin ul");
   if (menu && liste) {
